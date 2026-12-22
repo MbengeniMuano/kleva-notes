@@ -204,17 +204,16 @@ def _inject_custom_styles() -> None:
     st.markdown(
         """
         <style>
-        /* Fluid main container with comfortable max-width on ultrawide monitors */
+        /* Fluid main container — keep >= 4.5rem top padding so content always clears fixed stHeader */
         .block-container {
             max-width: 1380px;
-            padding-top: 1.5rem;
+            padding-top: 4.5rem !important;
             padding-bottom: 2.5rem;
             padding-left: clamp(0.85rem, 2.5vw, 2.5rem);
             padding-right: clamp(0.85rem, 2.5vw, 2.5rem);
-            overflow-x: clip;
         }
 
-        /* Brand header in sidebar */
+        /* Brand header in sidebar & compact mobile top banner */
         .brand-header {
             display: flex;
             align-items: center;
@@ -224,6 +223,15 @@ def _inject_custom_styles() -> None:
             color: #0F172A;
             letter-spacing: -0.02em;
             margin-bottom: 0.2rem;
+        }
+        .mobile-top-brand {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 0.6rem;
         }
 
         /* Crisp, non-truncating sidebar metric cards */
@@ -254,16 +262,12 @@ def _inject_custom_styles() -> None:
             white-space: nowrap;
         }
 
-        /* Smooth horizontal touch-scrolling for tabs and editable tables */
+        /* Desktop & tablet tab bar */
         div[data-testid="stTabs"] [role="tablist"] {
             overflow-x: auto;
             flex-wrap: nowrap;
-            scrollbar-width: none;
             -webkit-overflow-scrolling: touch;
-            gap: 0.35rem;
-        }
-        div[data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar {
-            display: none;
+            gap: 0.4rem;
         }
         div[data-testid="stTabs"] [role="tab"] {
             white-space: nowrap;
@@ -277,6 +281,9 @@ def _inject_custom_styles() -> None:
 
         /* Tablet breakpoint (<= 1024px): wrap multi-column rows cleanly into 2-up grids */
         @media (max-width: 1024px) {
+            .mobile-top-brand {
+                display: flex;
+            }
             section[data-testid="stMain"] div[data-testid="stHorizontalBlock"] {
                 flex-wrap: wrap !important;
                 gap: 0.65rem !important;
@@ -285,20 +292,52 @@ def _inject_custom_styles() -> None:
                 flex: 1 1 calc(50% - 0.65rem) !important;
                 min-width: min(100%, 220px) !important;
             }
-            /* Keep 2-column Plan My Day / Ask My Notes readable when sidebar is open on tablets */
             section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
                 flex: 1 1 calc(50% - 0.5rem) !important;
                 min-width: 105px !important;
             }
         }
 
-        /* Mobile breakpoint (<= 640px): full-width stacked controls & touch-friendly spacing */
+        /* Phone breakpoint (<= 640px): clear fixed header & show all 4 tabs in an always-visible 2x2 pill grid */
         @media (max-width: 640px) {
             .block-container {
-                padding-top: 1rem !important;
+                padding-top: 4.25rem !important;
                 padding-left: 0.75rem !important;
                 padding-right: 0.75rem !important;
                 padding-bottom: 2rem !important;
+            }
+            div[data-testid="stTabs"] [role="tablist"] {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                overflow: visible !important;
+                gap: 6px !important;
+                padding-bottom: 4px !important;
+            }
+            div[data-testid="stTabs"] div[data-baseweb="tab-highlight"],
+            div[data-testid="stTabs"] div[data-baseweb="tab-border"] {
+                display: none !important;
+            }
+            div[data-testid="stTabs"] [role="tab"] {
+                flex: 1 1 calc(50% - 6px) !important;
+                max-width: calc(50% - 3px) !important;
+                justify-content: center !important;
+                text-align: center !important;
+                white-space: normal !important;
+                height: auto !important;
+                min-height: 2.5rem !important;
+                padding: 6px 8px !important;
+                font-size: 0.84rem !important;
+                line-height: 1.2 !important;
+                border: 1px solid #CBD5E1 !important;
+                border-radius: 8px !important;
+                background-color: #F8FAFC !important;
+                margin: 0 !important;
+            }
+            div[data-testid="stTabs"] [role="tab"][aria-selected="true"] {
+                background-color: #EFF6FF !important;
+                border-color: #2563EB !important;
+                color: #1D4ED8 !important;
+                font-weight: 600 !important;
             }
             section[data-testid="stMain"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
                 flex: 1 1 100% !important;
@@ -312,7 +351,11 @@ def _inject_custom_styles() -> None:
                 white-space: normal !important;
                 min-height: 2.65rem;
             }
-            /* Preserve compact 2x2 quick-status metric tiles inside the mobile drawer sidebar */
+            /* Preserve compact 2x2 quick-status metric tiles & clean drawer width on mobile */
+            section[data-testid="stSidebar"][aria-expanded="true"] {
+                max-width: 85vw !important;
+                box-shadow: 4px 0 20px rgba(15, 23, 42, 0.12);
+            }
             section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] {
                 flex-wrap: wrap !important;
             }
@@ -1005,6 +1048,11 @@ def main() -> None:
     today_iso = today.isoformat()
 
     active_key = _render_sidebar(today_iso)
+
+    st.markdown(
+        f'<div class="mobile-top-brand">{LUCIDE_LAYERS_SVG}<span>KlevaNotes</span></div>',
+        unsafe_allow_html=True,
+    )
 
     tab_capture, tab_hub, tab_plan_qa, tab_archive = st.tabs(
         [
