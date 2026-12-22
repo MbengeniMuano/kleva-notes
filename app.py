@@ -200,20 +200,21 @@ LUCIDE_LAYERS_SVG = """
 
 
 def _inject_custom_styles() -> None:
-    """Apply subtle spacing, brand header, and metric-card polish across all tabs."""
+    """Apply responsive layout rules, touch-friendly tabs, and card polish across screen sizes."""
     st.markdown(
         """
         <style>
-        div[data-testid="stMetric"] {
-            background-color: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 10px;
-            padding: 10px 12px;
-        }
+        /* Fluid main container with comfortable max-width on ultrawide monitors */
         .block-container {
-            padding-top: 1.6rem;
+            max-width: 1380px;
+            padding-top: 1.5rem;
             padding-bottom: 2.5rem;
+            padding-left: clamp(0.85rem, 2.5vw, 2.5rem);
+            padding-right: clamp(0.85rem, 2.5vw, 2.5rem);
+            overflow-x: clip;
         }
+
+        /* Brand header in sidebar */
         .brand-header {
             display: flex;
             align-items: center;
@@ -223,6 +224,102 @@ def _inject_custom_styles() -> None:
             color: #0F172A;
             letter-spacing: -0.02em;
             margin-bottom: 0.2rem;
+        }
+
+        /* Crisp, non-truncating sidebar metric cards */
+        div[data-testid="stMetric"] {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            min-width: 0;
+        }
+        div[data-testid="stMetricValue"] {
+            font-size: clamp(1.2rem, 2vw, 1.65rem);
+        }
+        div[data-testid="stMetricLabel"] p {
+            white-space: normal !important;
+            line-height: 1.25;
+        }
+
+        /* Prevent long task titles, notes, or buttons from overflowing flex columns */
+        div[data-testid="stColumn"] {
+            min-width: 0;
+            overflow-wrap: break-word;
+        }
+        div[data-testid="stButton"] > button,
+        div[data-testid="stDownloadButton"] > button,
+        div[data-testid="stPopover"] > div > button {
+            min-height: 2.45rem;
+            white-space: nowrap;
+        }
+
+        /* Smooth horizontal touch-scrolling for tabs and editable tables */
+        div[data-testid="stTabs"] [role="tablist"] {
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            gap: 0.35rem;
+        }
+        div[data-testid="stTabs"] [role="tablist"]::-webkit-scrollbar {
+            display: none;
+        }
+        div[data-testid="stTabs"] [role="tab"] {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        div[data-testid="stDataEditor"],
+        div[data-testid="stDataFrame"] {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        /* Tablet breakpoint (<= 1024px): wrap multi-column rows cleanly into 2-up grids */
+        @media (max-width: 1024px) {
+            section[data-testid="stMain"] div[data-testid="stHorizontalBlock"] {
+                flex-wrap: wrap !important;
+                gap: 0.65rem !important;
+            }
+            section[data-testid="stMain"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                flex: 1 1 calc(50% - 0.65rem) !important;
+                min-width: min(100%, 220px) !important;
+            }
+            /* Keep 2-column Plan My Day / Ask My Notes readable when sidebar is open on tablets */
+            section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                flex: 1 1 calc(50% - 0.5rem) !important;
+                min-width: 105px !important;
+            }
+        }
+
+        /* Mobile breakpoint (<= 640px): full-width stacked controls & touch-friendly spacing */
+        @media (max-width: 640px) {
+            .block-container {
+                padding-top: 1rem !important;
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+                padding-bottom: 2rem !important;
+            }
+            section[data-testid="stMain"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                min-width: 100% !important;
+            }
+            div[data-testid="stButton"] > button,
+            div[data-testid="stDownloadButton"] > button,
+            div[data-testid="stPopover"] > div > button {
+                width: 100% !important;
+                white-space: normal !important;
+                min-height: 2.65rem;
+            }
+            /* Preserve compact 2x2 quick-status metric tiles inside the mobile drawer sidebar */
+            section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] {
+                flex-wrap: wrap !important;
+            }
+            section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                flex: 1 1 calc(50% - 0.5rem) !important;
+                min-width: 110px !important;
+            }
         }
         </style>
         """,
@@ -373,7 +470,7 @@ def _render_capture_tab(today_iso: str, active_key: Optional[str]) -> None:
     # Sample note loader (updates session state prior to st.text_area instantiation)
     sample_files = sorted(p.name for p in SAMPLES_DIR.glob("*.txt")) if SAMPLES_DIR.exists() else []
     if sample_files:
-        col_select, col_btn = st.columns([3, 1], vertical_alignment="bottom")
+        col_select, col_btn = st.columns([2.5, 1.15], vertical_alignment="bottom")
         with col_select:
             selected_sample = st.selectbox(
                 "Demo Sample Notes",
@@ -430,19 +527,28 @@ def _render_capture_tab(today_iso: str, active_key: Optional[str]) -> None:
         placeholder="Paste meeting notes, voice-to-text transcript, or rough bullet points here...",
     )
 
-    col_analyse, col_clear = st.columns([1, 4])
-    with col_analyse:
-        analyse_clicked = st.button(
-            "Analyse Note",
-            icon=":material/auto_awesome:",
-            type="primary",
-            use_container_width=True,
-        )
-    with col_clear:
-        if st.session_state.get("draft_analysis") is not None:
-            if st.button("Discard Draft"):
+    if st.session_state.get("draft_analysis") is not None:
+        col_analyse, col_clear, _ = st.columns([1.4, 1.1, 2.5])
+        with col_analyse:
+            analyse_clicked = st.button(
+                "Analyse Note",
+                icon=":material/auto_awesome:",
+                type="primary",
+                use_container_width=True,
+            )
+        with col_clear:
+            if st.button("Discard Draft", use_container_width=True):
                 st.session_state["draft_analysis"] = None
                 st.rerun()
+    else:
+        col_analyse, _ = st.columns([1.4, 3.6])
+        with col_analyse:
+            analyse_clicked = st.button(
+                "Analyse Note",
+                icon=":material/auto_awesome:",
+                type="primary",
+                use_container_width=True,
+            )
 
     if analyse_clicked:
         with st.spinner("Extracting summary and atomic action items with Gemini..."):
@@ -643,8 +749,8 @@ def _render_action_hub_tab(today: date, today_iso: str) -> None:
         badge = _urgency_badge(t, today)
 
         with st.container(border=True):
-            top_check, top_main, top_meta, top_edit, top_del = st.columns(
-                [0.45, 4.0, 2.0, 0.55, 0.55], vertical_alignment="center"
+            top_check, top_main, top_edit, top_del = st.columns(
+                [0.38, 5.4, 0.6, 0.6], vertical_alignment="center"
             )
             chk_key = f"chk_done_{tid}"
             with top_check:
@@ -661,16 +767,25 @@ def _render_action_hub_tab(today: date, today_iso: str) -> None:
                 st.markdown(
                     f"{title_md} &nbsp; {badge} &nbsp; :gray-badge[:material/folder_open: {t['project_tag']}]"
                 )
-            with top_meta:
                 st.caption(f":material/description: Source: **{t['note_title']}**")
             with top_edit:
-                with st.popover("", icon=":material/edit:", help="Edit task wording"):
+                with st.popover(
+                    "",
+                    icon=":material/edit:",
+                    help="Edit task wording",
+                    use_container_width=True,
+                ):
                     new_text = st.text_input(
                         "Task Description",
                         value=t["task"],
                         key=f"edit_task_txt_{tid}",
                     )
-                    if st.button("Save Wording", key=f"save_txt_{tid}", type="primary"):
+                    if st.button(
+                        "Save Wording",
+                        key=f"save_txt_{tid}",
+                        type="primary",
+                        use_container_width=True,
+                    ):
                         try:
                             database.update_task(tid, task=new_text)
                             st.rerun()
@@ -682,12 +797,13 @@ def _render_action_hub_tab(today: date, today_iso: str) -> None:
                     icon=":material/delete:",
                     key=f"del_task_{tid}",
                     help="Delete this task",
+                    use_container_width=True,
                 ):
                     database.delete_task(tid)
                     st.rerun()
 
             if t["needs_clarification"]:
-                warn_col, resolve_col = st.columns([5, 1.3], vertical_alignment="center")
+                warn_col, resolve_col = st.columns([4.3, 1.4], vertical_alignment="center")
                 with warn_col:
                     note_msg = t["clarification_note"] or "Confirm owner and/or due date."
                     st.warning(
