@@ -1,0 +1,26 @@
+# Environment & secrets
+.env
+.streamlit/secrets.toml
+
+# Local SQLite database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Testing & tooling caches
+.pytest_cache/
+.coverage
+
+# Local editor settings
+.vscode/

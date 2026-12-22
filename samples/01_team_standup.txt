@@ -1,0 +1,12 @@
+Sprint 24 Engineering Standup — Platform & Billing
+Attendees: Maya, Liam, Priya, Jordan
+
+Updates & Decisions:
+- We officially completed the Postgres 16 read-replica migration yesterday with zero downtime.
+- Agreed to freeze non-critical UI changes on the Checkout flow until after the Q4 close.
+
+Action Items:
+1. [Billing] Priya will finalize the Stripe webhook retry handler by 2026-12-23 and deploy the invoice PDF hotfix to staging by 2026-12-24. (High priority — enterprise renewals depend on this.)
+2. [Auth] Liam needs to rotate the expired OAuth client secret on the staging gateway. This was originally due 2026-12-19 so it is already overdue and high priority.
+3. [Analytics] Maya will publish the Q4 funnel retention benchmark query in Metabase by 2026-12-29 (Medium priority).
+4. [Docs] Jordan to archive the deprecated v1 REST API endpoints in the developer portal by 2027-01-06 (Low priority).

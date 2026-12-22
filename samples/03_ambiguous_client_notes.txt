@@ -1,0 +1,10 @@
+Northstar Health — Discovery & Escalation Call (rough scratchpad)
+
+- Client confirmed they are happy keeping the annual Enterprise plan at 120 seats (no pricing change needed, decision locked).
+- They also decided NOT to pursue the custom on-prem LDAP connector this quarter; cloud SAML is fine.
+
+Open stuff from the call:
+- URGENT: Somebody needs to fix the Safari SSO login redirect loop ASAP!! Their clinical admins keep getting bounced back to the splash screen.
+- Need to send Sarah at Northstar the updated SOC 2 Type II bridge letter soon — didn't catch whether Security or Account Management owns sending that over.
+- Nina will schedule a 30-minute onboarding refresher for their new regional managers (she didn't say which date works yet, waiting on their calendar).
+- Maybe someone on design should clean up the CSV export column headers whenever we have bandwidth, low priority.
