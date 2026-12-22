@@ -250,7 +250,7 @@ def _inject_custom_styles() -> None:
             line-height: 1.25;
         }
 
-        /* Prevent long task titles, notes, or buttons from overflowing flex columns */
+        /* Prevent long task titles, notes, or button labels from truncating or overflowing */
         div[data-testid="stColumn"] {
             min-width: 0;
             overflow-wrap: break-word;
@@ -258,8 +258,27 @@ def _inject_custom_styles() -> None:
         div[data-testid="stButton"] > button,
         div[data-testid="stDownloadButton"] > button,
         div[data-testid="stPopover"] > div > button {
-            min-height: 2.45rem;
-            white-space: nowrap;
+            height: auto !important;
+            min-height: 2.55rem !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+            word-break: break-word !important;
+            padding: 0.45rem 0.85rem !important;
+            line-height: 1.3 !important;
+        }
+        div[data-testid="stButton"] > button div[data-testid="stMarkdownContainer"],
+        div[data-testid="stButton"] > button p,
+        div[data-testid="stButton"] > button span,
+        div[data-testid="stDownloadButton"] > button div[data-testid="stMarkdownContainer"],
+        div[data-testid="stDownloadButton"] > button p,
+        div[data-testid="stPopover"] > div > button div[data-testid="stMarkdownContainer"],
+        div[data-testid="stPopover"] > div > button p {
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: unset !important;
+            overflow-wrap: anywhere !important;
+            word-break: break-word !important;
+            line-height: 1.3 !important;
         }
 
         /* Desktop & tablet tab bar */
@@ -279,7 +298,7 @@ def _inject_custom_styles() -> None:
             overflow-x: auto;
         }
 
-        /* Tablet breakpoint (<= 1024px): wrap multi-column rows cleanly into 2-up grids */
+        /* Tablet breakpoint (769px - 1024px): wrap multi-column rows cleanly into 2-up grids */
         @media (max-width: 1024px) {
             .mobile-top-brand {
                 display: flex;
@@ -290,7 +309,7 @@ def _inject_custom_styles() -> None:
             }
             section[data-testid="stMain"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
                 flex: 1 1 calc(50% - 0.65rem) !important;
-                min-width: min(100%, 220px) !important;
+                min-width: min(100%, 240px) !important;
             }
             section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
                 flex: 1 1 calc(50% - 0.5rem) !important;
@@ -298,8 +317,8 @@ def _inject_custom_styles() -> None:
             }
         }
 
-        /* Phone breakpoint (<= 640px): clear fixed header & show all 4 tabs in an always-visible 2x2 pill grid */
-        @media (max-width: 640px) {
+        /* Mobile & small-tablet breakpoint (<= 768px): full-width stacked columns, full button text & 2x2 pill tabs */
+        @media (max-width: 768px) {
             .block-container {
                 padding-top: 4.25rem !important;
                 padding-left: 0.75rem !important;
@@ -348,8 +367,8 @@ def _inject_custom_styles() -> None:
             div[data-testid="stDownloadButton"] > button,
             div[data-testid="stPopover"] > div > button {
                 width: 100% !important;
-                white-space: normal !important;
-                min-height: 2.65rem;
+                height: auto !important;
+                min-height: 2.75rem !important;
             }
             /* Preserve compact 2x2 quick-status metric tiles & clean drawer width on mobile */
             section[data-testid="stSidebar"][aria-expanded="true"] {
